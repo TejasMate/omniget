@@ -152,6 +152,15 @@ jobs:
           security list-keychains -d user -s "${keychains[@]}"
           security find-identity -v -p codesigning "$KC" | tail -1
 
+      - name: Generate throwaway updater key (fork test build)
+        if: env.SIGNPATH != 'true' && env.OMNIGET_UPDATER_SIGNING == 'offline'
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.tauri"
+          if [ ! -f "$HOME/.tauri/omniget-updater.key" ]; then
+            pnpm tauri signer generate --ci -w "$HOME/.tauri/omniget-updater.key" -f
+          fi
+
       - name: Build, sign and collect
         if: env.SIGNPATH != 'true'
         shell: bash
